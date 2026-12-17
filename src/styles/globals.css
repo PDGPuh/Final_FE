@@ -1,0 +1,366 @@
+/* src/styles/globals.css — Tailwind CSS v4 + Approved 2C-3 ("Sunlit Open-Air 3D Editorial Science Lab") */
+@import "tailwindcss";
+
+@theme inline {
+  /* Typography (100% Vietnamese SIL OFL via next/font/google) */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Core Semantic Palette */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-lip: var(--primary-lip);
+  --color-primary-text: var(--primary-text);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-path-thread: var(--path-thread);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* SP27SE068 Scientific Domain Ink & Accent Tokens (NO full-fill pastel surface helpers!) */
+  --color-domain-bio: var(--domain-bio);
+  --color-domain-phy: var(--domain-phy);
+  --color-domain-phy-copper: var(--domain-phy-copper);
+  --color-domain-phy-text: var(--domain-phy-text);
+  --color-domain-che: var(--domain-che);
+  --color-domain-che-text: var(--domain-che-text);
+  --color-domain-ai: var(--domain-ai);
+  --color-domain-gam: var(--domain-gam);
+
+  /* 3D Studio Stage Tokens (Default Sunlit Dome + Optional Dark Optical Stage) */
+  --color-studio-dome: var(--studio-dome);
+  --color-chamber-bg: var(--chamber-bg);
+  --color-chamber-surface: var(--chamber-surface);
+  --color-chamber-border: var(--chamber-border);
+  --color-chamber-foreground: var(--chamber-foreground);
+  --color-chamber-muted: var(--chamber-muted);
+  --color-chamber-accent: var(--chamber-accent);
+  --color-chamber-bio: var(--chamber-bio);
+  --color-chamber-phy: var(--chamber-phy);
+  --color-chamber-che: var(--chamber-che);
+  --color-chamber-ai: var(--chamber-ai);
+  --color-chamber-danger: var(--chamber-danger);
+
+  /* Soft, Approachable Brilliant x Apple Radius Scale (ZERO 0px brutalism) */
+  --radius-sm: 0.375rem; /* 6px  — keycap hints & micro code tags */
+  --radius-md: 0.5rem;   /* 8px  — compact inline controls & badges */
+  --radius-lg: 0.75rem;  /* 12px — inputs, buttons & workbench toolbars */
+  --radius-xl: 1rem;     /* 16px — inner workbench panels & studio cards */
+  --radius-2xl: 1.5rem;  /* 24px — 3D stage frames & modal dialogs */
+}
+
+/* ==========================================================================
+   1. APPROVED 2C-3 SUNLIT OPEN-AIR THEME (:root — Default)
+   WCAG 2.1 AA+ Verified Contrasts
+   ========================================================================== */
+:root {
+  --background: oklch(0.982 0.005 95.1);          /* #FAF9F5 Warm Sunlit Ivory Canvas */
+  --foreground: oklch(0.208 0.015 261.6);         /* #14181F Deep Charcoal Ink (16.89:1 on bg) */
+  --card: oklch(1.000 0.000 89.9);                /* #FFFFFF Pure White Elevated Controls */
+  --card-foreground: oklch(0.208 0.015 261.6);    /* #14181F (17.79:1 on card) */
+  --popover: oklch(1.000 0.000 89.9);             /* #FFFFFF */
+  --popover-foreground: oklch(0.208 0.015 261.6); /* #14181F */
+
+  /* Tactile Brilliant Primary CTA (#16A34A face + #15803D 3D press lip) & WCAG-Safe Text Green */
+  --primary: oklch(0.627 0.170 149.2);            /* #16A34A Tactile Hero CTA Face */
+  --primary-lip: oklch(0.527 0.137 150.1);        /* #15803D 3D Bottom Lip & Small Button Fill (5.02:1 w/ white) */
+  --primary-text: oklch(0.471 0.104 157.2);       /* #146C43 Botanical Emerald Accent & Links (6.12:1 on bg) */
+  --primary-foreground: oklch(1.000 0.000 89.9);  /* #FFFFFF */
+
+  --secondary: oklch(0.953 0.010 87.5);           /* #F2EFE8 Warm Tinted Search Pill & Track */
+  --secondary-foreground: oklch(0.208 0.015 261.6);
+  --muted: oklch(0.953 0.010 87.5);               /* #F2EFE8 */
+  --muted-foreground: oklch(0.446 0.026 256.8);   /* #4B5563 Muted Slate (7.17:1 on bg) */
+  --sidebar: oklch(0.959 0.010 89.0);             /* #F4F1EA Warm Sand Staff Rail */
+  --sidebar-foreground: oklch(0.208 0.015 261.6); /* #14181F */
+
+  --accent: oklch(0.953 0.010 87.5);              /* #F2EFE8 Neutral Warm Hover Tint */
+  --accent-foreground: oklch(0.208 0.015 261.6);  /* #14181F */
+
+  --destructive: oklch(0.505 0.190 27.5);         /* #B91C1C Crimson (6.14:1 on bg / 6.47:1 w/ white) */
+  --destructive-foreground: oklch(1.000 0.000 89.9);
+  --border: oklch(0.913 0.014 88.7);              /* #E6E2D8 Whisper Hairline */
+  --path-thread: oklch(0.864 0.017 91.6);         /* #D6D2C6 Dashed Landing Specimen Connector */
+  --input: oklch(0.913 0.014 88.7);
+  --ring: oklch(0.471 0.104 157.2);               /* Focus Ring = Botanical Emerald */
+
+  /* Scientific Discipline Ink & Accent Tokens (Crisp text/icon/stroke encoding — zero pastel card fills!) */
+  --domain-bio: oklch(0.471 0.104 157.2);         /* #146C43 Botanical Emerald (6.12:1 on bg) */
+  --domain-phy: oklch(0.666 0.157 58.3);          /* #D97706 Physics Amber (vivid strokes/icons >=3:1) */
+  --domain-phy-copper: oklch(0.646 0.194 41.1);   /* #EA580C Physics Copper Coil */
+  --domain-phy-text: oklch(0.555 0.146 49.0);     /* #B45309 WCAG AA Small Text (4.77:1 on bg) */
+  --domain-che: oklch(0.588 0.139 242.0);         /* #0284C7 Chemistry Cerulean (vivid strokes/icons 4.10:1) */
+  --domain-che-text: oklch(0.500 0.119 242.7);    /* #0369A1 WCAG AA Small Text (5.63:1 on bg) */
+  --domain-ai: oklch(0.500 0.106 68.1);           /* #8A560B Deep Ochre AI Coach (5.83:1 on bg; ZERO purple!) */
+  --domain-gam: oklch(0.555 0.146 49.0);          /* #B45309 Honey Gold Gamification (4.77:1 on bg) */
+
+  /* 3D Studio Stages: Default Sunlit Dome (#F2F6F4) + Optional Dark Optical Stage (#0C1418) */
+  --studio-dome: oklch(0.970 0.005 165.0);        /* #F2F6F4 Default Airy Sunlit 3D Studio Dome */
+  --chamber-bg: oklch(0.185 0.015 230.1);         /* #0C1418 Optional Dark Optical Stage Canvas */
+  --chamber-surface: oklch(0.234 0.021 228.5);    /* #132026 Dark Stage Floating HUD Dock */
+  --chamber-border: oklch(0.317 0.029 229.1);     /* #22353E Dark Stage Hairline */
+  --chamber-foreground: oklch(0.962 0.008 216.6); /* #EDF4F6 (16.72:1 on bg) */
+  --chamber-muted: oklch(0.710 0.029 223.4);      /* #8FA6AF (7.30:1 on bg) */
+  --chamber-accent: oklch(0.785 0.133 181.9);     /* #2DD4BF Optical Teal */
+  --chamber-bio: oklch(0.773 0.153 163.2);        /* #34D399 Bioluminescent Organelle Rim */
+  --chamber-phy: oklch(0.769 0.165 70.1);         /* #F59E0B Amber Current / Pendulum */
+  --chamber-che: oklch(0.754 0.139 232.7);        /* #38BDF8 Aqueous Reagent */
+  --chamber-ai: oklch(0.795 0.162 86.0);          /* #EAB308 Ochre-Gold Inline Hint */
+  --chamber-danger: oklch(0.711 0.166 22.2);      /* #F87171 Domain Violation Warning */
+}
+
+/* Optional User-Personalized Mineral Accent Themes (WCAG AA+ on #FAF9F5) */
+:root[data-accent-theme="cobalt"] {
+  --primary: #0284C7;
+  --primary-lip: #0369A1;
+  --primary-text: #0F5288;
+  --ring: #0F5288;
+}
+:root[data-accent-theme="amber"] {
+  --primary: #D97706;
+  --primary-lip: #B45309;
+  --primary-text: #9A4809;
+  --ring: #B45309;
+}
+:root[data-accent-theme="teal"] {
+  --primary: #0D9488;
+  --primary-lip: #0F766E;
+  --primary-text: #0F625B;
+  --ring: #0F766E;
+}
+
+/* ==========================================================================
+   2. DEFAULT SUNLIT 3D STUDIO (.studio-stage) vs. OPTIONAL DARK OPTICAL STAGE
+   ========================================================================== */
+.studio-stage {
+  background-color: var(--studio-dome);           /* #F2F6F4 airy sunlit 3D dome */
+  color: var(--foreground);
+}
+
+.dark,
+.optical-chamber {
+  --background: var(--chamber-bg);
+  --foreground: var(--chamber-foreground);
+  --card: var(--chamber-surface);
+  --card-foreground: var(--chamber-foreground);
+  --popover: var(--chamber-surface);
+  --popover-foreground: var(--chamber-foreground);
+
+  --primary: var(--chamber-bio);
+  --primary-lip: oklch(0.627 0.170 149.2);
+  --primary-text: var(--chamber-bio);
+  --primary-foreground: oklch(0.185 0.015 230.1);
+
+  --secondary: oklch(0.265 0.023 228.5);
+  --secondary-foreground: var(--chamber-foreground);
+  --muted: oklch(0.220 0.019 229.0);
+  --muted-foreground: var(--chamber-muted);
+  --sidebar: oklch(0.205 0.017 229.5);
+  --sidebar-foreground: var(--chamber-foreground);
+  --accent: oklch(0.265 0.036 215.0);
+  --accent-foreground: var(--chamber-accent);
+
+  --destructive: var(--chamber-danger);
+  --destructive-foreground: oklch(0.185 0.015 230.1);
+  --border: var(--chamber-border);
+  --input: var(--chamber-border);
+  --ring: var(--chamber-accent);
+
+  --domain-bio: var(--chamber-bio);
+  --domain-phy: var(--chamber-phy);
+  --domain-phy-copper: var(--chamber-phy);
+  --domain-phy-text: var(--chamber-phy);
+  --domain-che: var(--chamber-che);
+  --domain-che-text: var(--chamber-che);
+  --domain-ai: var(--chamber-ai);
+  --domain-gam: oklch(0.843 0.141 85.5);
+}
+
+/* ==========================================================================
+   3. TACTILE BRILLIANT CTA, SCIENTIFIC TYPOGRAPHY & NFR18 REDUCED MOTION
+   ========================================================================== */
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Accessible visible focus rings (NFR10) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature 2C-3 Tactile 3D-Pressable Brilliant Primary CTA */
+.cta-tactile {
+  border-radius: 9999px;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 0 var(--primary-lip), 0 10px 22px -6px color-mix(in oklch, var(--primary-lip) 38%, transparent);
+  transition:
+    transform 105ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 105ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease;
+}
+.cta-tactile:hover {
+  background-color: color-mix(in oklch, var(--primary) 92%, white);
+  transform: translateY(-2.5px);
+  box-shadow: 0 5.5px 0 0 var(--primary-lip), 0 14px 26px -8px color-mix(in oklch, var(--primary-lip) 42%, transparent);
+}
+.cta-tactile:active {
+  transform: translateY(2.5px);
+  box-shadow: 0 0.5px 0 0 var(--primary-lip);
+}
+.cta-tactile:disabled {
+  background-color: #E7E3D8;
+  color: #5C605A;
+  border: 1px solid #D8D3C6;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: none;
+  box-shadow: none;
+}
+
+/* Brilliant-inspired Tactile 3D Pill CTAs (Dark Charcoal & Crisp Light) */
+.cta-tactile-dark {
+  border-radius: 9999px;
+  background-color: #1C2128;
+  color: #FAF9F5;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 0 #0B0E13, 0 10px 22px -8px rgba(11, 14, 19, 0.3);
+  transition:
+    transform 100ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 100ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease;
+}
+.cta-tactile-dark:hover {
+  background-color: #262E38;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 0 0 #0B0E13, 0 14px 26px -8px rgba(11, 14, 19, 0.34);
+}
+.cta-tactile-dark:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 0 #0B0E13;
+}
+.cta-tactile-dark:disabled {
+  background-color: #E7E3D8;
+  color: #5C605A;
+  border: 1px solid #D8D3C6;
+  opacity: 1;
+  transform: translateY(0);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.cta-tactile-light {
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  color: #14181F;
+  border: 1px solid #DFDBD0;
+  transform: translateY(-1px);
+  box-shadow: 0 3.5px 0 0 #DFDBD0, 0 8px 18px -8px rgba(20, 24, 31, 0.12);
+  transition:
+    transform 100ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 100ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.cta-tactile-light:hover {
+  background-color: #FAF9F5;
+  border-color: #C9C4B6;
+  transform: translateY(-2.5px);
+  box-shadow: 0 5px 0 0 #D5D0C2, 0 12px 22px -8px rgba(20, 24, 31, 0.14);
+}
+.cta-tactile-light:active {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 0 #DFDBD0;
+}
+.cta-tactile-light:disabled {
+  opacity: 0.55;
+  transform: translateY(0);
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* Tactile Warm-Stone Onboarding Selection Surface (NO pastel fills) */
+.onboarding-choice-surface {
+  background: linear-gradient(180deg, #F7F5F0 0%, #F1EEE7 100%);
+  border: 1px solid #E6E2D8;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.onboarding-choice-surface:hover:not([data-selected="true"]) {
+  border-color: #CFCAC0;
+  box-shadow: 0 10px 22px -12px rgba(20, 24, 31, 0.14);
+}
+.onboarding-choice-surface[data-selected="true"] {
+  background: #FFFFFF;
+  border-color: #146C43;
+  box-shadow: 0 0 0 2px #146C43, 0 14px 28px -12px rgba(20, 108, 67, 0.2);
+}
+
+/* Mandatory tabular numeric alignment for SI telemetry, XP ledger, timers, rubrics */
+.metric-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Scientific Editorial Measure for M10 Blog & M02 Lesson Guides */
+.editorial-prose {
+  max-width: 68ch;
+  line-height: 1.72;
+}
+
+/* Origin-aware subtle enter motion for Radix popovers (0.96 -> 1, never scale(0)) */
+@keyframes popover-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Global NFR18 Reduced Motion Support (OS Media Query + In-App Toggle [data-reduced-motion="true"]) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
