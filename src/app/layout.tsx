@@ -1,20 +1,20 @@
 import type { Metadata } from "next"
-import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
+import { Inter, JetBrains_Mono, Source_Serif_4 } from "next/font/google"
 import { Providers } from "@/components/providers"
 import "@/styles/globals.css"
 
-const fraunces = Fraunces({
+const sourceSerif4 = Source_Serif_4({
   subsets: ["latin", "vietnamese"],
-  weight: ["600", "700"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-  variable: "--font-fraunces",
+  variable: "--font-source-serif-4",
   display: "swap",
 })
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-inter",
   display: "swap",
 })
 
@@ -39,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${fraunces.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`${sourceSerif4.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background text-foreground antialiased">

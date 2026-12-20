@@ -189,7 +189,7 @@ export function BlogFeedView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex max-w-2xl flex-col gap-1.5">
           <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Tạp chí <span className="italic text-domain-bio">khoa học</span>
+            Tạp chí <span className="text-domain-bio">khoa học</span>
           </h1>
           <p className="text-sm text-muted-foreground">
             Phân tích thực nghiệm Sinh học 3D, Vật lý và Hóa học từ cộng đồng học viên &amp; giảng viên.
@@ -257,7 +257,7 @@ export function BlogFeedView() {
             aria-selected={categorySlug === "ALL"}
             onClick={() => setCategorySlug("ALL")}
             className={cn(
-              "relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm",
+              "relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               categorySlug === "ALL"
                 ? "text-[#FAF9F5]"
                 : "bg-[#EFECE4] text-muted-foreground hover:bg-[#E5E1D6] hover:text-foreground",
@@ -298,7 +298,7 @@ export function BlogFeedView() {
                 aria-selected={isSelected}
                 onClick={() => setCategorySlug(cat.slug)}
                 className={cn(
-                  "relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm",
+                  "relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isSelected
                     ? "text-[#FAF9F5]"
                     : "bg-[#EFECE4] text-muted-foreground hover:bg-[#E5E1D6] hover:text-foreground",
@@ -366,7 +366,7 @@ export function BlogFeedView() {
             </div>
           ) : null}
 
-          <div className="relative min-w-44 flex-1 sm:w-56 sm:flex-none">
+          <div className="relative min-w-40 flex-1 sm:w-48 sm:flex-none">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
               strokeWidth={1.75}
@@ -376,7 +376,7 @@ export function BlogFeedView() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Tìm bài viết, mã Lab..."
+              placeholder="Tìm bài viết..."
               aria-label="Tìm kiếm bài viết khoa học"
               className="h-9 bg-card pl-8 pr-8 text-xs sm:text-sm"
             />
@@ -489,7 +489,7 @@ export function BlogFeedView() {
                           {titleParts.accent ? (
                             <>
                               {" "}
-                              <span className="italic text-domain-bio">{titleParts.accent}</span>
+                              <span className="text-domain-bio">{titleParts.accent}</span>
                             </>
                           ) : null}
                         </Link>

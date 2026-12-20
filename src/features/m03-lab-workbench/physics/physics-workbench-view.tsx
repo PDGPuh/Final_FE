@@ -329,7 +329,7 @@ export function PhysicsWorkbenchView({ labCode }: PhysicsWorkbenchViewProps) {
           <div className="flex items-center gap-2">
             <Atom className="size-4.5 shrink-0 text-domain-phy sm:size-5" strokeWidth={1.75} aria-hidden="true" />
             <span className="font-display text-base font-semibold tracking-tight text-foreground sm:text-lg">
-              Mô phỏng <em className="text-primary-text">Vật lý</em>
+              Mô phỏng <span className="text-primary-text">Vật lý</span>
             </span>
           </div>
 

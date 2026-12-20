@@ -1,8 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { motion, useReducedMotion } from "framer-motion"
-import { BOUNCY_SPRING, GeometricSparkBurst } from "@/components/motion/brilliant-motion"
+import Image from "next/image"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import {
+  BOUNCY_SPRING,
+  BRILLIANT_EASE,
+  GeometricSparkBurst,
+} from "@/components/motion/brilliant-motion"
 import { cn } from "@/lib/utils"
 import { usePreferencesStore } from "@/stores/use-preferences-store"
 
@@ -26,21 +31,79 @@ export interface PikoMascotProps {
   className?: string
 }
 
-const SIZE_CONFIG: Record<PikoSize, { px: number; boxClass: string; peekHeightClass: string }> = {
-  xs: { px: 32, boxClass: "size-8", peekHeightClass: "h-6 w-8" },
-  sm: { px: 56, boxClass: "size-14", peekHeightClass: "h-10 w-14" },
-  md: { px: 96, boxClass: "size-24", peekHeightClass: "h-16 w-24" },
-  lg: { px: 144, boxClass: "size-36", peekHeightClass: "h-24 w-36" },
+const SIZE_CONFIG: Record<
+  PikoSize,
+  { boxClass: string; peekHeightClass: string; shadowClass: string }
+> = {
+  xs: {
+    boxClass: "size-9",
+    peekHeightClass: "h-7 w-9",
+    shadowClass: "w-5 h-1",
+  },
+  sm: {
+    boxClass: "size-16",
+    peekHeightClass: "h-12 w-16",
+    shadowClass: "w-10 h-1.5",
+  },
+  md: {
+    boxClass: "size-28",
+    peekHeightClass: "h-20 w-28",
+    shadowClass: "w-16 h-2",
+  },
+  lg: {
+    boxClass: "size-44",
+    peekHeightClass: "h-32 w-44",
+    shadowClass: "w-24 h-2.5",
+  },
 }
 
-// Orbit coordinates sampled around the tilted brass ellipse centered at (60, 62), rx=44, ry=15, tilted -18 deg
-const ORBIT_OFFSETS_X = [0, 32, 42, 24, -8, -36, -42, -20, 0]
-const ORBIT_OFFSETS_Y = [0, -6, -15, -22, -18, -7, 4, 8, 0]
+interface EyeLensRig {
+  left: { cx: number; cy: number; r: number }
+  right: { cx: number; cy: number; r: number }
+  tiltDeg: number
+}
+
+/** Exact measured lens centers in 1024×1024 normalized sprite coordinates. */
+const POSE_EYE_RIG: Partial<Record<PikoMood, EyeLensRig>> = {
+  wave: {
+    left: { cx: 347, cy: 416, r: 86 },
+    right: { cx: 608, cy: 354, r: 82 },
+    tiltDeg: -13.4,
+  },
+  happy: {
+    left: { cx: 347, cy: 416, r: 86 },
+    right: { cx: 608, cy: 354, r: 82 },
+    tiltDeg: -13.4,
+  },
+  curious: {
+    left: { cx: 330, cy: 427, r: 84 },
+    right: { cx: 592, cy: 360, r: 80 },
+    tiltDeg: -14.3,
+  },
+  pointing: {
+    left: { cx: 330, cy: 427, r: 84 },
+    right: { cx: 592, cy: 360, r: 80 },
+    tiltDeg: -14.3,
+  },
+  thinking: {
+    left: { cx: 411, cy: 398, r: 82 },
+    right: { cx: 681, cy: 341, r: 76 },
+    tiltDeg: -11.9,
+  },
+}
+
+const SINGLE_SPRITES: Record<Exclude<PikoMood, "wave" | "happy">, string> = {
+  curious: "/images/piko/piko-curious.webp",
+  pointing: "/images/piko/piko-curious.webp",
+  thinking: "/images/piko/piko-thinking.webp",
+  celebrate: "/images/piko/piko-celebrate.webp",
+}
 
 /**
- * Piko ("Hạt Lăng Kính Phòng Thí Nghiệm") — VirtualLab's 100% original Science AI Mascot.
- * Sculpted rounded-hexagonal botanical optical droplet with tilted warm-brass orbital ring,
- * dual expressive pill eyes, subtle pointer eye-tracking, and 6 distinct moods (NFR18 compliant).
+ * Piko — VirtualLab's 3D Porcelain & Brushed-Brass Lab Owl Mascot.
+ * Renders crisp 1024×1024 HiDPI transparent WebP sprites (zero CSS 3D perspective blur)
+ * with a true layered waving-wing puppet rig, live blinking porcelain eyelids, brass lens glint,
+ * grounded squash-and-stretch breathing, and interactive cursor lean + celebratory click boop.
  */
 export function PikoMascot({
   mood = "wave",
@@ -50,15 +113,15 @@ export function PikoMascot({
   reactKey,
   className,
 }: PikoMascotProps): React.JSX.Element {
-  const rawId = React.useId()
-  const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, "")
+  const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const containerRef = React.useRef<HTMLDivElement | null>(null)
 
   const osReducedMotion = useReducedMotion()
   const appReducedMotion = usePreferencesStore((state) => state.reducedMotion)
   const shouldReduceMotion = Boolean(osReducedMotion || appReducedMotion)
 
-  const [gaze, setGaze] = React.useState<{ x: number; y: number }>({ x: 0, y: 0 })
+  const [lean, setLean] = React.useState<{ x: number; rot: number }>({ x: 0, rot: 0 })
+  const [hovered, setHovered] = React.useState(false)
   const [boopCount, setBoopCount] = React.useState(0)
   const [isBooped, setIsBooped] = React.useState(false)
   const boopTimerRef = React.useRef<number | null>(null)
@@ -81,9 +144,10 @@ export function PikoMascot({
     boopTimerRef.current = window.setTimeout(() => {
       setIsBooped(false)
       boopTimerRef.current = null
-    }, 950)
+    }, 1250)
   }
 
+  // Smooth 2D cursor lean (zero perspective / rotateX / rotateY to preserve razor-sharp HiDPI rendering!)
   React.useEffect(() => {
     if (!interactive || shouldReduceMotion) return
 
@@ -96,16 +160,10 @@ export function PikoMascot({
         if (!node) return
         const rect = node.getBoundingClientRect()
         const cx = rect.left + rect.width / 2
-        const cy = rect.top + rect.height / 2
-        const dx = event.clientX - cx
-        const dy = event.clientY - cy
-        const dist = Math.hypot(dx, dy) || 1
-        const maxRange = 220
-        const strength = Math.min(1, dist / maxRange)
-        const maxOffset = 2.6
-        setGaze({
-          x: Number(((dx / dist) * maxOffset * strength).toFixed(2)),
-          y: Number(((dy / dist) * (maxOffset * 0.75) * strength).toFixed(2)),
+        const dx = Math.max(-1, Math.min(1, (event.clientX - cx) / 300))
+        setLean({
+          x: Number((dx * 3).toFixed(2)),
+          rot: Number((dx * 4.5).toFixed(2)),
         })
       })
     }
@@ -121,48 +179,63 @@ export function PikoMascot({
 
   const cfg = SIZE_CONFIG[size]
   const isCompact = size === "xs"
-  const activeGaze = interactive && !shouldReduceMotion ? gaze : { x: 0, y: 0 }
+  const effectiveMood: PikoMood = isBooped ? "celebrate" : mood
+  const usesLayeredWaveRig = effectiveMood === "wave" || effectiveMood === "happy"
+  const eyeRig = !isCompact ? POSE_EYE_RIG[effectiveMood] : undefined
+  const activeLean = interactive && !shouldReduceMotion ? lean : { x: 0, rot: 0 }
 
-  // Mood-specific base pupil gaze bias
-  const moodPupilBase = React.useMemo(() => {
-    if (mood === "pointing") return { x: 2.2, y: -0.4 }
-    if (mood === "curious") return { x: -1.1, y: -0.8 }
-    return { x: 0, y: 0 }
-  }, [mood])
-
+  // Lively grounded squash-and-stretch breathing & mood choreography (anchored at claws: 50% 92%)
   const bodyAnimation = React.useMemo(() => {
     if (shouldReduceMotion) {
-      return { y: 0, rotate: mood === "curious" ? -4 : mood === "pointing" ? 3 : 0 }
+      return { y: 0, rotate: 0, scaleX: 1, scaleY: 1 }
     }
-    switch (mood) {
+    switch (effectiveMood) {
       case "wave":
-        return { y: [0, -3.5, 0], rotate: [-2.5, 2.5, -2.5] }
       case "happy":
-        return { y: [0, -3, 0], rotate: [0, 1.5, 0] }
+        return {
+          y: [0, -5, 0],
+          rotate: [-2.5, 2.5, -2.5],
+          scaleY: [1, 1.038, 0.985, 1],
+          scaleX: [1, 0.972, 1.018, 1],
+        }
       case "curious":
-        return { y: [0, -2, 0], rotate: [-5.5, -3.5, -5.5] }
-      case "thinking":
-        return { y: [0, -2.5, 0], rotate: [-1.5, 1.5, -1.5] }
       case "pointing":
-        return { y: [0, -2, 0], rotate: [3, 4.5, 3] }
+        return {
+          y: [0, -3.5, 0],
+          rotate: [-5, 2.5, -5],
+          scaleY: [1, 1.03, 1],
+          scaleX: [1, 0.98, 1],
+        }
+      case "thinking":
+        return {
+          y: [0, -4, 0],
+          rotate: [-2, 2.5, -2],
+          scaleY: [1, 1.028, 1],
+          scaleX: [1, 0.982, 1],
+        }
       case "celebrate":
-        return { y: [0, -6.5, 0, -3, 0], rotate: [-4, 4, -2, 2, 0] }
+        return {
+          y: [0, -13, 0, -7, 0],
+          rotate: [-5, 5, -3, 3, 0],
+          scaleY: [1, 1.07, 0.92, 1.04, 1],
+          scaleX: [1, 0.94, 1.08, 0.97, 1],
+        }
     }
-  }, [mood, shouldReduceMotion])
+  }, [effectiveMood, shouldReduceMotion])
 
   const bodyTransition = React.useMemo(() => {
     if (shouldReduceMotion) return { duration: 0.01 }
-    if (mood === "celebrate") {
-      return { duration: 1.5, repeat: Infinity, repeatDelay: 0.5, ease: "easeInOut" as const }
+    if (effectiveMood === "celebrate") {
+      return { duration: 1.35, repeat: Infinity, repeatDelay: 0.35, ease: "easeInOut" as const }
     }
-    return { duration: 3.4, repeat: Infinity, ease: "easeInOut" as const }
-  }, [mood, shouldReduceMotion])
+    if (effectiveMood === "curious" || effectiveMood === "pointing") {
+      return { duration: 2.5, repeat: Infinity, ease: "easeInOut" as const }
+    }
+    return { duration: 2.7, repeat: Infinity, ease: "easeInOut" as const }
+  }, [effectiveMood, shouldReduceMotion])
 
-  const effectiveMood: PikoMood = isBooped ? "celebrate" : mood
-  const orbitDuration =
-    effectiveMood === "thinking" ? 1.45 : effectiveMood === "celebrate" ? 2.1 : 4.6
-  const showCrescentEyes = effectiveMood === "happy" || effectiveMood === "celebrate"
   const activeReactionKey = `${reactKey ?? "idle"}-${boopCount}`
+  const poseKey = usesLayeredWaveRig ? "layered-wave" : SINGLE_SPRITES[effectiveMood]
 
   return (
     <motion.div
@@ -170,6 +243,8 @@ export function PikoMascot({
       role={interactive ? "button" : "img"}
       tabIndex={interactive && !isCompact ? 0 : undefined}
       onClick={interactive ? handleBoop : undefined}
+      onHoverStart={() => setHovered(true)}
+      onHoverEnd={() => setHovered(false)}
       onKeyDown={
         interactive && !isCompact
           ? (event) => {
@@ -181,24 +256,101 @@ export function PikoMascot({
           : undefined
       }
       aria-label="Linh vật trợ lý khoa học Piko"
-      whileHover={interactive && !shouldReduceMotion ? { scale: 1.06 } : undefined}
+      whileHover={interactive && !shouldReduceMotion ? { scale: 1.05 } : undefined}
       whileTap={
         interactive && !shouldReduceMotion
-          ? { scaleX: 1.12, scaleY: 0.88, y: 2 }
+          ? { scaleX: 1.09, scaleY: 0.91, y: 2 }
           : undefined
       }
       transition={BOUNCY_SPRING}
       className={cn(
-        "relative inline-flex shrink-0 select-none items-start justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full",
+        "relative inline-flex shrink-0 select-none items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         interactive && "cursor-pointer",
-        peek ? cn("overflow-hidden", cfg.peekHeightClass) : cfg.boxClass,
+        peek ? cn("items-start overflow-hidden", cfg.peekHeightClass) : cfg.boxClass,
         className,
       )}
     >
       {boopCount > 0 && !peek && !isCompact ? (
-        <GeometricSparkBurst triggerKey={boopCount} scale={size === "lg" ? 1.15 : size === "sm" ? 0.65 : 0.9} />
+        <GeometricSparkBurst
+          triggerKey={boopCount}
+          scale={size === "lg" ? 1.2 : size === "sm" ? 0.7 : 0.95}
+        />
       ) : null}
 
+      {/* Crisp soft sunlit ground contact shadow reacting to breathing & hops */}
+      {!peek && !isCompact ? (
+        <motion.span
+          aria-hidden="true"
+          initial={{ scaleX: 1, opacity: 0.85 }}
+          animate={
+            shouldReduceMotion
+              ? { scaleX: 1, opacity: 0.85 }
+              : effectiveMood === "celebrate"
+                ? { scaleX: [1, 0.65, 1, 0.82, 1], opacity: [0.85, 0.35, 0.85, 0.55, 0.85] }
+                : { scaleX: [1, 0.84, 1], opacity: [0.85, 0.55, 0.85] }
+          }
+          transition={bodyTransition}
+          className={cn(
+            "pointer-events-none absolute bottom-0.5 rounded-full bg-[#14181F]/16 blur-[3px]",
+            cfg.shadowClass,
+          )}
+        />
+      ) : null}
+
+      {/* Floating ambient mood accents (Celebrate glints / Thinking rising dots) */}
+      {!peek && !isCompact && !shouldReduceMotion && effectiveMood === "celebrate" ? (
+        <svg
+          viewBox="0 0 120 120"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 size-full overflow-visible"
+        >
+          <motion.path
+            d="M14 26L16.4 31.6L22 34L16.4 36.4L14 42L11.6 36.4L6 34L11.6 31.6Z"
+            fill="#D97706"
+            style={{ transformOrigin: "14px 34px" }}
+            animate={{ scale: [0.65, 1.2, 0.65], opacity: [0.4, 1, 0.4], rotate: [0, 22, 0] }}
+            transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.path
+            d="M106 20L108 24.5L112.5 26.5L108 28.5L106 33L104 28.5L99.5 26.5L104 24.5Z"
+            fill="#146C43"
+            style={{ transformOrigin: "106px 26.5px" }}
+            animate={{ scale: [1.1, 0.6, 1.1], opacity: [1, 0.35, 1], rotate: [0, -20, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut", delay: 0.2 }}
+          />
+        </svg>
+      ) : null}
+
+      {!peek && !isCompact && !shouldReduceMotion && effectiveMood === "thinking" ? (
+        <svg
+          viewBox="0 0 120 120"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 size-full overflow-visible"
+        >
+          {[
+            { cx: 92, cy: 26, r: 2.3, delay: 0 },
+            { cx: 100, cy: 17, r: 3.1, delay: 0.25 },
+            { cx: 109, cy: 9, r: 4.1, delay: 0.5 },
+          ].map((dot) => (
+            <motion.circle
+              key={dot.cx}
+              cx={dot.cx}
+              cy={dot.cy}
+              r={dot.r}
+              fill="#C88A2B"
+              animate={{ y: [3, -4, 3], opacity: [0.35, 0.95, 0.35] }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: dot.delay,
+              }}
+            />
+          ))}
+        </svg>
+      ) : null}
+
+      {/* Reaction Nod Container */}
       <motion.div
         key={activeReactionKey}
         initial={
@@ -208,286 +360,197 @@ export function PikoMascot({
         }
         animate={{ scaleX: 1, scaleY: 1, y: 0 }}
         transition={shouldReduceMotion ? { duration: 0 } : BOUNCY_SPRING}
-        className="inline-flex items-start justify-center"
+        className="relative flex size-full items-center justify-center"
       >
-      <svg
-        viewBox="0 0 120 120"
-        width={cfg.px}
-        height={cfg.px}
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 overflow-visible"
-      >
-        <defs>
-          <radialGradient id={`piko-shadow-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#146C43" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="#146C43" stopOpacity="0" />
-          </radialGradient>
-
-          <linearGradient id={`piko-body-${uid}`} x1="20%" y1="12%" x2="82%" y2="92%">
-            <stop offset="0%" stopColor="#5EEAD4" />
-            <stop offset="32%" stopColor="#16A34A" />
-            <stop offset="76%" stopColor="#146C43" />
-            <stop offset="100%" stopColor="#0D472C" />
-          </linearGradient>
-
-          <radialGradient id={`piko-core-${uid}`} cx="38%" cy="28%" r="64%">
-            <stop offset="0%" stopColor="#CCFBF1" stopOpacity="0.82" />
-            <stop offset="45%" stopColor="#34D399" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#146C43" stopOpacity="0" />
-          </radialGradient>
-
-          <linearGradient id={`piko-brass-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F4D37E" />
-            <stop offset="52%" stopColor="#D97706" />
-            <stop offset="100%" stopColor="#92400E" />
-          </linearGradient>
-        </defs>
-
-        {/* Ground ambient contact shadow responding to hover buoyancy */}
-        {!peek && !isCompact ? (
-          <motion.g
-            style={{ transformOrigin: "60px 108px" }}
-            initial={{ scaleX: 1, opacity: 0.9 }}
-            animate={
-              shouldReduceMotion
-                ? { scaleX: 1, opacity: 0.9 }
-                : { scaleX: [1, 0.84, 1], opacity: [0.95, 0.55, 0.95] }
-            }
-            transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <ellipse cx={60} cy={108} rx={26} ry={5.5} fill={`url(#piko-shadow-${uid})`} />
-          </motion.g>
-        ) : null}
-
-        {/* Celebrate brass diamond glints */}
-        {effectiveMood === "celebrate" ? (
-          <g aria-hidden="true">
-            <motion.g
-              initial={{ scale: 1, opacity: 0.9 }}
-              animate={
-                shouldReduceMotion
-                  ? { scale: 1, opacity: 0.9 }
-                  : { scale: [0.8, 1.2, 0.8], opacity: [0.45, 1, 0.45] }
-              }
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              style={{ transformOrigin: "20px 26px" }}
-            >
-              <path d="M20 19L22 24L27 26L22 28L20 33L18 28L13 26L18 24Z" fill="#D97706" />
-            </motion.g>
-            <motion.g
-              initial={{ scale: 1, opacity: 0.9 }}
-              animate={
-                shouldReduceMotion
-                  ? { scale: 1, opacity: 0.9 }
-                  : { scale: [1.1, 0.75, 1.1], opacity: [0.95, 0.4, 0.95] }
-              }
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-              style={{ transformOrigin: "102px 24px" }}
-            >
-              <path d="M102 18L103.8 22.2L108 24L103.8 25.8L102 30L100.2 25.8L96 24L100.2 22.2Z" fill="#16A34A" />
-            </motion.g>
-          </g>
-        ) : null}
-
-        <motion.g
-          initial={{ y: 0, rotate: 0 }}
-          animate={bodyAnimation}
-          transition={bodyTransition}
-          style={{ transformOrigin: "60px 62px" }}
+        {/* Smooth 2D Pointer Lean Layer (zero perspective blur!) */}
+        <motion.div
+          animate={{ x: activeLean.x, rotate: activeLean.rot }}
+          transition={{ type: "spring", stiffness: 200, damping: 22, mass: 0.6 }}
+          style={{ transformOrigin: "50% 92%" }}
+          className="relative flex size-full items-center justify-center"
         >
-          {/* Back half of tilted warm-brass orbital ring */}
-          <g transform="rotate(-18 60 62)">
-            <path
-              d="M16 62A44 15 0 0 1 104 62"
-              stroke={`url(#piko-brass-${uid})`}
-              strokeWidth={isCompact ? 3.2 : 2.5}
-              strokeOpacity="0.6"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Sculpted rounded-hexagonal botanical prism/droplet body */}
-          <path
-            d="M60 18C65.5 18 70.8 19.6 75.4 22.5L88.8 31C95.8 35.4 100 43.1 100 51.4V68.6C100 76.9 95.8 84.6 88.8 89L75.4 97.5C70.8 100.4 65.5 102 60 102C54.5 102 49.2 100.4 44.6 97.5L31.2 89C24.2 84.6 20 76.9 20 68.6V51.4C20 43.1 24.2 35.4 31.2 31L44.6 22.5C49.2 19.6 54.5 18 60 18Z"
-            fill={`url(#piko-body-${uid})`}
-            stroke="#0F5132"
-            strokeWidth={isCompact ? 2.6 : 1.8}
-          />
-
-          {/* Translucent optical core glow */}
-          <path
-            d="M60 22C64.6 22 69 23.3 72.9 25.8L84.7 33.2C90.6 36.9 94.2 43.4 94.2 50.4V66.6C94.2 73.6 90.6 80.1 84.7 83.8L72.9 91.2C69 93.7 64.6 95 60 95C55.4 95 51 93.7 47.1 91.2L35.3 83.8C29.4 80.1 25.8 73.6 25.8 66.6V50.4C25.8 43.4 29.4 36.9 35.3 33.2L47.1 25.8C51 23.3 55.4 22 60 22Z"
-            fill={`url(#piko-core-${uid})`}
-          />
-
-          {/* Subtle refractive prism facet edge */}
-          {!isCompact ? (
-            <path
-              d="M60 24.5L88.5 41.5V77.5L60 94.5L31.5 77.5V41.5L60 24.5Z"
-              stroke="#FFFFFF"
-              strokeOpacity="0.22"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
-            />
-          ) : null}
-
-          {/* Specular optical glass crescent highlight */}
-          <path
-            d="M34 40C39 32 47 26.8 57 25.8"
-            stroke="#FFFFFF"
-            strokeOpacity="0.82"
-            strokeWidth={isCompact ? 4 : 3.2}
-            strokeLinecap="round"
-          />
-          <circle cx={30} cy={47} r={2} fill="#FFFFFF" fillOpacity={0.75} />
-
-          {/* Clean white luminous face plate backdrop for ultra-crisp eye contrast */}
-          <rect
-            x={34}
-            y={45}
-            width={52}
-            height={30}
-            rx={15}
-            fill="#FFFFFF"
-            fillOpacity={0.94}
-          />
-
-          {/* Dual expressive eyes + gentle blink + pointer gaze */}
-          <motion.g
-            initial={{ x: 0, y: 0 }}
-            animate={
-              mood === "thinking" && !shouldReduceMotion
-                ? { x: [-2.2, 2.2, -2.2], y: -0.6 }
-                : {
-                    x: moodPupilBase.x + activeGaze.x,
-                    y: moodPupilBase.y + activeGaze.y,
-                  }
-            }
-            transition={
-              mood === "thinking" && !shouldReduceMotion
-                ? { duration: 2.2, repeat: Infinity, ease: "easeInOut" }
-                : { type: "spring", stiffness: 260, damping: 24, mass: 0.5 }
-            }
+          {/* Main Grounded Breathing & Squash-Stretch Layer */}
+          <motion.div
+            initial={{ y: 0, rotate: 0, scaleX: 1, scaleY: 1 }}
+            animate={bodyAnimation}
+            transition={bodyTransition}
+            style={{ transformOrigin: "50% 92%" }}
+            className="relative flex size-full items-center justify-center"
           >
-            {showCrescentEyes ? (
-              <g stroke="#14181F" strokeWidth={isCompact ? 3.8 : 3.2} strokeLinecap="round">
-                <path d="M43 60C45 55.2 50 55.2 52 60" />
-                <path d="M68 60C70 55.2 75 55.2 77 60" />
-              </g>
-            ) : (
-              <motion.g
-                style={{ transformOrigin: "60px 58px" }}
-                initial={{ scaleY: 1 }}
-                animate={
-                  shouldReduceMotion
-                    ? { scaleY: 1 }
-                    : { scaleY: [1, 1, 1, 0.08, 1] }
-                }
-                transition={{
-                  duration: 4.4,
-                  times: [0, 0.88, 0.93, 0.96, 1],
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={poseKey}
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: BRILLIANT_EASE }}
+                className="relative size-full"
               >
-                {/* Left rounded pill eye */}
-                <rect
-                  x={44}
-                  y={52}
-                  width={7.2}
-                  height={mood === "curious" ? 11.2 : 12.2}
-                  rx={3.6}
-                  fill="#14181F"
-                />
-                <circle cx={46.3} cy={55.3} r={1.5} fill="#FFFFFF" />
+                {usesLayeredWaveRig ? (
+                  <>
+                    {/* Layer 1: Crisp 1024px Owl Body & Brass Goggles */}
+                    <Image
+                      src="/images/piko/piko-wave-body.webp"
+                      alt="Linh vật trợ lý khoa học Piko"
+                      width={1024}
+                      height={1024}
+                      unoptimized
+                      priority={size === "lg" || size === "md"}
+                      className="size-full object-contain"
+                    />
 
-                {/* Right rounded pill eye */}
-                <rect
-                  x={68.8}
-                  y={mood === "curious" ? 50.8 : 52}
-                  width={7.2}
-                  height={mood === "curious" ? 13.4 : 12.2}
-                  rx={3.6}
-                  fill="#14181F"
-                />
-                <circle cx={71.1} cy={55.3} r={1.5} fill="#FFFFFF" />
-              </motion.g>
-            )}
-          </motion.g>
+                    {/* Layer 2: Independently Articulated Emerald Waving Wing pivoted at shoulder (73.4%, 59.4%) */}
+                    <motion.div
+                      aria-hidden="true"
+                      style={{ transformOrigin: "73.4% 59.4%" }}
+                      animate={
+                        shouldReduceMotion
+                          ? { rotate: 0 }
+                          : { rotate: hovered ? [-15, 18, -12, 17, -15] : [-12, 15, -8, 13, -12] }
+                      }
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0.01 }
+                          : {
+                              duration: hovered ? 1.05 : 1.9,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                            }
+                      }
+                      className="pointer-events-none absolute inset-0 size-full"
+                    >
+                      <Image
+                        src="/images/piko/piko-wave-wing.webp"
+                        alt=""
+                        width={1024}
+                        height={1024}
+                        unoptimized
+                        priority={size === "lg" || size === "md"}
+                        className="size-full object-contain"
+                      />
+                    </motion.div>
+                  </>
+                ) : (
+                  <Image
+                    src={SINGLE_SPRITES[effectiveMood]}
+                    alt="Linh vật trợ lý khoa học Piko"
+                    width={1024}
+                    height={1024}
+                    unoptimized
+                    priority={size === "lg" || size === "md"}
+                    className="size-full object-contain"
+                  />
+                )}
 
-          {/* Expressive minimal mouth */}
-          {!isCompact ? (
-            mood === "thinking" ? (
-              <path
-                d="M55.5 68.5H64.5"
-                stroke="#146C43"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-              />
-            ) : mood === "curious" ? (
-              <circle cx={60} cy={68.2} r={2.2} fill="#146C43" />
-            ) : mood === "celebrate" ? (
-              <path
-                d="M54.5 66.5C56.2 71.2 63.8 71.2 65.5 66.5Z"
-                fill="#146C43"
-                stroke="#146C43"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-              />
-            ) : (
-              <path
-                d="M55 67.2C57.2 70.1 62.8 70.1 65 67.2"
-                stroke="#146C43"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
-            )
-          ) : null}
+                {/* Layer 3: Precision Aligned Blinking Porcelain Eyelids & Crystal Lens Glint */}
+                {eyeRig && !shouldReduceMotion ? (
+                  <svg
+                    viewBox="0 0 1024 1024"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 size-full"
+                  >
+                    <defs>
+                      <clipPath id={`piko-l-lens-${uid}`}>
+                        <circle cx={eyeRig.left.cx} cy={eyeRig.left.cy} r={eyeRig.left.r} />
+                      </clipPath>
+                      <clipPath id={`piko-r-lens-${uid}`}>
+                        <circle cx={eyeRig.right.cx} cy={eyeRig.right.cy} r={eyeRig.right.r} />
+                      </clipPath>
+                      <linearGradient id={`piko-lid-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#EFE8D8" />
+                        <stop offset="82%" stopColor="#DDD2BC" />
+                        <stop offset="100%" stopColor="#5C4936" />
+                      </linearGradient>
+                      <linearGradient id={`piko-glint-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+                        <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.46" />
+                        <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
 
-          {/* Subtle botanical cheek glow dots */}
-          {!isCompact ? (
-            <>
-              <circle cx={40.5} cy={65} r={2.4} fill="#5EEAD4" fillOpacity={0.55} />
-              <circle cx={79.5} cy={65} r={2.4} fill="#5EEAD4" fillOpacity={0.55} />
-            </>
-          ) : null}
+                    {/* Left Eye Blinking Lid + Glass Glint */}
+                    <g clipPath={`url(#piko-l-lens-${uid})`}>
+                      <motion.rect
+                        x={eyeRig.left.cx - eyeRig.left.r - 12}
+                        y={eyeRig.left.cy - eyeRig.left.r - 8}
+                        width={(eyeRig.left.r + 12) * 2}
+                        height={eyeRig.left.r * 2 + 16}
+                        fill={`url(#piko-lid-${uid})`}
+                        style={{
+                          transformOrigin: `${eyeRig.left.cx}px ${eyeRig.left.cy - eyeRig.left.r}px`,
+                        }}
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: [0, 0, 1, 0, 0, 1, 0, 0] }}
+                        transition={{
+                          duration: 5.8,
+                          times: [0, 0.44, 0.47, 0.5, 0.86, 0.89, 0.92, 1],
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }}
+                      />
+                      <motion.rect
+                        x={eyeRig.left.cx - eyeRig.left.r * 1.8}
+                        y={eyeRig.left.cy - eyeRig.left.r * 1.4}
+                        width={54}
+                        height={eyeRig.left.r * 2.8}
+                        fill={`url(#piko-glint-${uid})`}
+                        transform={`rotate(24 ${eyeRig.left.cx} ${eyeRig.left.cy})`}
+                        initial={{ x: -160 }}
+                        animate={{ x: [-160, 260, 260] }}
+                        transition={{
+                          duration: 4.8,
+                          times: [0, 0.24, 1],
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 0.8,
+                        }}
+                      />
+                    </g>
 
-          {/* Front half of tilted warm-brass orbital ring crossing over Piko's body */}
-          <g transform="rotate(-18 60 62)">
-            <path
-              d="M104 62A44 15 0 0 1 16 62"
-              stroke={`url(#piko-brass-${uid})`}
-              strokeWidth={isCompact ? 3.2 : 2.6}
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Tiny glowing brass orbital spark animated strictly via motion.g transform (ZERO cx/cy animation!) */}
-          <motion.g
-            initial={{ x: 0, y: 0 }}
-            animate={
-              shouldReduceMotion
-                ? { x: 0, y: 0 }
-                : { x: ORBIT_OFFSETS_X, y: ORBIT_OFFSETS_Y }
-            }
-            transition={{
-              duration: orbitDuration,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-          >
-            <circle
-              cx={58}
-              cy={75}
-              r={isCompact ? 4.2 : 3.4}
-              fill="#F4D37E"
-              stroke="#B45309"
-              strokeWidth={1.3}
-            />
-          </motion.g>
-        </motion.g>
-      </svg>
+                    {/* Right Eye Blinking Lid + Glass Glint */}
+                    <g clipPath={`url(#piko-r-lens-${uid})`}>
+                      <motion.rect
+                        x={eyeRig.right.cx - eyeRig.right.r - 12}
+                        y={eyeRig.right.cy - eyeRig.right.r - 8}
+                        width={(eyeRig.right.r + 12) * 2}
+                        height={eyeRig.right.r * 2 + 16}
+                        fill={`url(#piko-lid-${uid})`}
+                        style={{
+                          transformOrigin: `${eyeRig.right.cx}px ${eyeRig.right.cy - eyeRig.right.r}px`,
+                        }}
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: [0, 0, 1, 0, 0, 1, 0, 0] }}
+                        transition={{
+                          duration: 5.8,
+                          times: [0, 0.44, 0.47, 0.5, 0.86, 0.89, 0.92, 1],
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }}
+                      />
+                      <motion.rect
+                        x={eyeRig.right.cx - eyeRig.right.r * 1.8}
+                        y={eyeRig.right.cy - eyeRig.right.r * 1.4}
+                        width={54}
+                        height={eyeRig.right.r * 2.8}
+                        fill={`url(#piko-glint-${uid})`}
+                        transform={`rotate(24 ${eyeRig.right.cx} ${eyeRig.right.cy})`}
+                        initial={{ x: -160 }}
+                        animate={{ x: [-160, 260, 260] }}
+                        transition={{
+                          duration: 4.8,
+                          times: [0, 0.24, 1],
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 0.92,
+                        }}
+                      />
+                    </g>
+                  </svg>
+                ) : null}
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
       </motion.div>
     </motion.div>
   )

@@ -306,7 +306,7 @@ export function ChemistryWorkbenchView({ labCode }: ChemistryWorkbenchViewProps)
               aria-hidden="true"
             />
             <span className="font-display text-base font-semibold tracking-tight text-foreground sm:text-lg">
-              Mô phỏng <em className="text-primary-text">Hóa học</em>
+              Mô phỏng <span className="text-primary-text">Hóa học</span>
             </span>
           </div>
 

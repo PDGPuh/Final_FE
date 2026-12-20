@@ -117,7 +117,7 @@ export function LabLibraryView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1.5">
           <h1 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Thư viện <span className="italic text-domain-bio">thí nghiệm</span>
+            Thư viện <span className="text-domain-bio">thí nghiệm</span>
           </h1>
           <p className="text-sm text-muted-foreground">
             Chọn mô hình 3D hoặc phòng mô phỏng để bắt đầu thực hành ngay.
