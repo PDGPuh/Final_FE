@@ -387,7 +387,7 @@ export function LandingView() {
           >
             Chạm, xoay và kiểm chứng
             <br />
-            <span className="italic text-domain-bio">khoa học thật.</span>
+            <span className="text-domain-bio">khoa học thật.</span>
           </motion.h1>
 
           <motion.p
@@ -396,7 +396,7 @@ export function LandingView() {
             transition={
               reduceMotion ? { duration: 0 } : { duration: 0.45, delay: 0.08, ease: BRILLIANT_EASE }
             }
-            className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+            className="max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
             Mô hình 3D tế bào sinh học, mô phỏng Vật lý &amp; Hóa học xác định và trợ lý gợi ý AI.
           </motion.p>

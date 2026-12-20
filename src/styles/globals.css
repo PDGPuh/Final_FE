@@ -2,9 +2,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Typography (100% Vietnamese SIL OFL via next/font/google) */
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Typography — Brilliant-style Crisp Editorial Serif (Source Serif 4) + Clean Sans (Inter) */
+  --font-display: var(--font-source-serif-4), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
   /* Core Semantic Palette */
@@ -326,6 +326,13 @@
 .metric-value {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Refined optical display serif sizing & weight cap (matches Brilliant CoFo Robert sleek 500–600 crispness) */
+.font-display {
+  font-optical-sizing: auto;
+  font-synthesis-weight: none;
+  letter-spacing: -0.02em;
 }
 
 /* Scientific Editorial Measure for M10 Blog & M02 Lesson Guides */

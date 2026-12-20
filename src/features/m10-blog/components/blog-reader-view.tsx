@@ -687,7 +687,7 @@ export function BlogReaderView({ slug }: BlogReaderViewProps) {
               {titleParts.accent ? (
                 <>
                   {" "}
-                  <span className="italic text-primary-text">{titleParts.accent}</span>
+                  <span className="text-primary-text">{titleParts.accent}</span>
                 </>
               ) : null}
             </h1>

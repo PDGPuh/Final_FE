@@ -758,7 +758,11 @@ export function StudentAppTutorialModal() {
           {activeStep && popover ? (
             <motion.div
               ref={cardRef}
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, scale: 0.96, left: popover.left, top: popover.top }
+              }
               animate={{
                 opacity: 1,
                 scale: 1,
